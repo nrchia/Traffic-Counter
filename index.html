@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TrafficCount">
+  <meta name="theme-color" content="#0f172a">
+  <title>Traffic Volume Counter</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══════════════ SETUP SCREEN ══════════════ -->
+<div id="setup-screen" class="screen">
+  <div class="setup-header">
+    <h1>Traffic Volume Counter</h1>
+    <p>Professional intersection counting tool</p>
+  </div>
+
+  <div class="setup-body">
+
+    <!-- Session Info -->
+    <div class="card">
+      <div class="card-title">Session Info</div>
+      <div class="form-row">
+        <label for="location-name">Location Name</label>
+        <input type="text" id="location-name" placeholder="e.g. Main St &amp; Oak Ave">
+      </div>
+      <div class="form-row">
+        <label for="count-date">Count Date</label>
+        <input type="date" id="count-date">
+      </div>
+    </div>
+
+    <!-- Active Approaches -->
+    <div class="card">
+      <div class="card-title">Active Approaches (min. 3)</div>
+      <div class="direction-toggles">
+        <div class="dir-toggle-row">
+          <label>North (N)</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-N" checked onchange="toggleDirection('N', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="dir-toggle-row">
+          <label>South (S)</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-S" checked onchange="toggleDirection('S', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="dir-toggle-row">
+          <label>East (E)</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-E" checked onchange="toggleDirection('E', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="dir-toggle-row">
+          <label>West (W)</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-W" checked onchange="toggleDirection('W', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Street Names & Movements -->
+    <div class="card">
+      <div class="card-title">Street Names &amp; Permitted Movements</div>
+      <div id="approach-configs"></div>
+    </div>
+
+    <!-- North Arrow -->
+    <div class="card">
+      <div class="card-title">Intersection Orientation</div>
+      <div class="north-arrow-wrapper">
+        <p class="arrow-hint">Drag the arrow to set which way is North</p>
+        <div class="north-arrow-control" id="north-arrow-control">
+          <div class="north-arrow-ring"></div>
+          <div class="cardinal-labels">
+            <span class="cardinal cardinal-N">N</span>
+            <span class="cardinal cardinal-E">E</span>
+            <span class="cardinal cardinal-S">S</span>
+            <span class="cardinal cardinal-W">W</span>
+          </div>
+          <div class="arrow-icon" id="arrow-icon">↑</div>
+        </div>
+        <div class="arrow-degrees" id="arrow-degrees">0°  (North = Up)</div>
+      </div>
+    </div>
+
+    <!-- Resume notice (shown if counts exist) -->
+    <div id="resume-notice" class="card resume-card hidden">
+      <div class="resume-title">Previous session found</div>
+      <div class="resume-body">You have unsaved counts from a prior session.</div>
+      <div class="resume-btns">
+        <button class="resume-btn-resume" onclick="resumeSession()">Resume Counting</button>
+        <button class="resume-btn-clear" onclick="clearSession()">Start Fresh</button>
+      </div>
+    </div>
+
+  </div><!-- end setup-body -->
+
+  <button class="start-btn" onclick="startCounting()">▶  Start Counting</button>
+</div><!-- end setup-screen -->
+
+
+<!-- ══════════════ COUNTING SCREEN ══════════════ -->
+<div id="counting-screen" class="screen hidden">
+
+  <div class="banner" id="banner"></div>
+
+  <div class="counting-header">
+    <div class="counting-location" id="counting-location"></div>
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="interval-display" id="interval-display">Interval: --</div>
+
+  <!-- Small north arrow — drag to rotate -->
+    <div class="count-north-arrow" id="count-north-arrow">
+      <div class="count-arrow-icon" id="count-arrow-icon">&#8593;</div>
+      <span class="count-arrow-n">N</span>
+    </div>
+  </div>
+
+
+  <div class="intersection-area">
+    <div class="intersection-grid">
+      <div class="approach approach-n" id="approach-N"></div>
+      <div class="approach approach-w" id="approach-W"></div>
+      <div class="intersection-center">
+        <svg id="intersection-svg" viewBox="0 0 110 110" preserveAspectRatio="xMidYMid meet"
+             width="110" height="110"></svg>
+      </div>
+      <div class="approach approach-e" id="approach-E"></div>
+      <div class="approach approach-s" id="approach-S"></div>
+    </div>
+  </div>
+
+  <div class="end-btn-wrapper">
+    <button class="end-btn" onclick="endCounting()">
+      ■ &nbsp;End Count &amp; Export to Excel
+    </button>
+  </div>
+
+</div><!-- end counting-screen -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
