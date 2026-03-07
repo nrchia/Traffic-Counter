@@ -261,7 +261,7 @@ function renderIntersection() {
 
     const mvts    = enabledMvts(dir);
     const isVert  = (dir === 'E' || dir === 'W');
-    const dirArrow = { N: '↑', S: '↓', E: '→', W: '←' }[dir];
+    const dirArrow = { N: '↑', S: '↓', E: '←', W: '←' }[dir];
 
     container.innerHTML = `
       <div class="approach-label">${dirArrow} ${DIR_LABELS[dir]} - ${ap.streetName}</div>
@@ -288,7 +288,7 @@ function renderIntersection() {
       increment(btn.dataset.dir, btn.dataset.mvt, btn);
     }, { passive: false });
 
-    btn.addEventListener('click', e => {
+    btn.addEventListener('click', () => {
       // desktop only — skip if touch just fired
       if (Date.now() - lastTouch < 500) return;
       increment(btn.dataset.dir, btn.dataset.mvt, btn);

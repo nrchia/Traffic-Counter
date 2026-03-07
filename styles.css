@@ -254,15 +254,20 @@ input:checked + .toggle-slider::before { transform: translateX(18px); }
   justify-items: center;
 }
 /* NB traffic comes from south → bottom; SB from north → top; EB from west → left; WB from east → right */
-.approach-n { grid-area: south; flex-direction: column-reverse; } /* label below buttons */
+.approach-n { grid-area: south; }
 .approach-s { grid-area: north; }
-.approach-e { grid-area: west;  flex-direction: row;         align-items: center; } /* label left of buttons */
-.approach-w { grid-area: east;  flex-direction: row;         align-items: center; } /* label right of buttons */
+.approach-e { grid-area: west;  }
+.approach-w { grid-area: east;  }
 .intersection-center { grid-area: center; }
 
 .approach {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
+
+/* Layout overrides — must come AFTER .approach base rule to win on specificity */
+.approach-n { flex-direction: column-reverse; }                    /* NB: label below buttons */
+.approach-e { flex-direction: row;         align-items: center; }  /* EB: label left of buttons */
+.approach-w { flex-direction: row-reverse; align-items: center; }  /* WB: label right of buttons */
 .approach-label {
   font-size: 9px; color: #475569; font-weight: 700;
   text-transform: uppercase; letter-spacing: .05em;
