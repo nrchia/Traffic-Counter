@@ -76,25 +76,6 @@
       <div id="approach-configs"></div>
     </div>
 
-    <!-- North Arrow -->
-    <div class="card">
-      <div class="card-title">Intersection Orientation</div>
-      <div class="north-arrow-wrapper">
-        <p class="arrow-hint">Drag the arrow to set which way is North</p>
-        <div class="north-arrow-control" id="north-arrow-control">
-          <div class="north-arrow-ring"></div>
-          <div class="cardinal-labels">
-            <span class="cardinal cardinal-N">N</span>
-            <span class="cardinal cardinal-E">E</span>
-            <span class="cardinal cardinal-S">S</span>
-            <span class="cardinal cardinal-W">W</span>
-          </div>
-          <div class="arrow-icon" id="arrow-icon">↑</div>
-        </div>
-        <div class="arrow-degrees" id="arrow-degrees">0°  (North = Up)</div>
-      </div>
-    </div>
-
     <!-- Resume notice (shown if counts exist) -->
     <div id="resume-notice" class="card resume-card hidden">
       <div class="resume-title">Previous session found</div>
@@ -117,15 +98,10 @@
   <div class="banner" id="banner"></div>
 
   <div class="counting-header">
+    <button class="back-btn" onclick="goToSetup()">&#8592; Setup</button>
     <div class="counting-location" id="counting-location"></div>
     <div class="clock" id="clock">00:00:00</div>
     <div class="interval-display" id="interval-display">Interval: --</div>
-
-  <!-- Small north arrow — drag to rotate -->
-    <div class="count-north-arrow" id="count-north-arrow">
-      <div class="count-arrow-icon" id="count-arrow-icon">&#8593;</div>
-      <span class="count-arrow-n">N</span>
-    </div>
   </div>
 
 
@@ -143,12 +119,38 @@
   </div>
 
   <div class="end-btn-wrapper">
-    <button class="end-btn" onclick="endCounting()">
-      ■ &nbsp;End Count &amp; Export to Excel
+    <button class="end-btn" onclick="showResults()">
+      ■ &nbsp;Finish Counting
     </button>
   </div>
 
 </div><!-- end counting-screen -->
+
+
+<!-- ══════════════ RESULTS SCREEN ══════════════ -->
+<div id="results-screen" class="screen hidden">
+
+  <div class="results-header">
+    <div class="results-title">Count Complete</div>
+    <div class="results-location" id="results-location"></div>
+  </div>
+
+  <div class="results-body">
+    <div class="results-summary" id="results-summary"></div>
+    <div class="results-actions">
+      <button class="results-btn results-btn-resume" onclick="returnToCount()">
+        &#9654; Resume Counting
+      </button>
+      <button class="results-btn results-btn-export" onclick="exportXLSX()">
+        &#8595; Export to Excel
+      </button>
+      <button class="results-btn results-btn-new" onclick="startNewCount()">
+        &#43; Start New Count
+      </button>
+    </div>
+  </div>
+
+</div><!-- end results-screen -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="app.js"></script>

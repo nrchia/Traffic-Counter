@@ -3,8 +3,9 @@
 // ══════════════════════════════════════
 // CONSTANTS
 // ══════════════════════════════════════
-const MVT_COLORS = { L: '#3b82f6', T: '#22c55e', R: '#f97316', U: '#a855f7' };
-const DIR_ORDER  = ['N', 'S', 'E', 'W'];
+const MVT_COLORS  = { L: '#3b82f6', T: '#22c55e', R: '#f97316', U: '#a855f7' };
+const DIR_ORDER   = ['N', 'S', 'E', 'W'];
+const DIR_LABELS  = { N: 'NB', S: 'SB', E: 'EB', W: 'WB' };
 const INTERVAL_MS = 15 * 60 * 1000;
 
 // ══════════════════════════════════════
@@ -125,7 +126,6 @@ function renderSetup() {
   });
 
   renderApproachConfigs();
-  initNorthArrow();
 
   const notice = document.getElementById('resume-notice');
   if (Object.keys(state.counts).length > 0) {
@@ -195,94 +195,15 @@ function toggleMovement(dir, mvt, btn) {
   saveState();
 }
 
+
 // ══════════════════════════════════════
-// NORTH ARROW
+// NAVIGATION
 // ══════════════════════════════════════
-function initNorthArrow() {
-  const el = document.getElementById('north-arrow-control');
-  if (!el) return;
-
-  let dragging = false;
-
-  function angleFromEvent(clientX, clientY) {
-    const r = el.getBoundingClientRect();
-    const cx = r.left + r.width  / 2;
-    const cy = r.top  + r.height / 2;
-    const a  = Math.atan2(clientX - cx, -(clientY - cy)) * 180 / Math.PI;
-    return (a + 360) % 360;
-  }
-
-  function applyAngle(a) {
-    state.config.northArrowRotation = a;
-    const arrow = document.getElementById('arrow-icon');
-    if (arrow) arrow.style.transform = `translate(-50%, -55%) rotate(${a}deg)`;
-    const lbl = document.getElementById('arrow-degrees');
-    if (lbl) lbl.textContent = `${Math.round(a)}°`;
-    saveState();
-  }
-
-  el.addEventListener('touchstart', e => { dragging = true; e.preventDefault(); }, { passive: false });
-  el.addEventListener('touchmove',  e => {
-    if (!dragging) return;
-    applyAngle(angleFromEvent(e.touches[0].clientX, e.touches[0].clientY));
-    e.preventDefault();
-  }, { passive: false });
-  el.addEventListener('touchend', () => { dragging = false; });
-
-  el.addEventListener('mousedown', () => { dragging = true; });
-  document.addEventListener('mousemove', e => { if (dragging) applyAngle(angleFromEvent(e.clientX, e.clientY)); });
-  document.addEventListener('mouseup',   () => { dragging = false; });
-
-  // Apply saved rotation
-  applyAngle(state.config.northArrowRotation);
+function goToSetup() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+  state.screen = 'setup';
+  renderSetup();
 }
-
-// ── North arrow on counting screen ──
-function initCountNorthArrow() {
-  const el = document.getElementById('count-north-arrow');
-  if (!el) return;
-
-  let dragging = false;
-
-  function angleFrom(clientX, clientY) {
-    const r  = el.getBoundingClientRect();
-    const cx = r.left + r.width  / 2;
-    const cy = r.top  + r.height / 2;
-    const a  = Math.atan2(clientX - cx, -(clientY - cy)) * 180 / Math.PI;
-    return (a + 360) % 360;
-  }
-
-  function applyAngle(a) {
-    state.config.northArrowRotation = a;
-    updateCountArrowDisplay();
-    // Also keep setup screen arrow in sync if user goes back
-    const setupArrow = document.getElementById('arrow-icon');
-    if (setupArrow) setupArrow.style.transform = `translate(-50%, -55%) rotate(${a}deg)`;
-    const setupDeg = document.getElementById('arrow-degrees');
-    if (setupDeg) setupDeg.textContent = `${Math.round(a)}°`;
-    saveState();
-  }
-
-  el.addEventListener('touchstart', e => { dragging = true; e.preventDefault(); }, { passive: false });
-  el.addEventListener('touchmove',  e => {
-    if (!dragging) return;
-    applyAngle(angleFrom(e.touches[0].clientX, e.touches[0].clientY));
-    e.preventDefault();
-  }, { passive: false });
-  el.addEventListener('touchend', () => { dragging = false; });
-
-  el.addEventListener('mousedown', () => { dragging = true; });
-  document.addEventListener('mousemove', e => { if (dragging) applyAngle(angleFrom(e.clientX, e.clientY)); });
-  document.addEventListener('mouseup',   () => { dragging = false; });
-
-  updateCountArrowDisplay();
-}
-
-function updateCountArrowDisplay() {
-  const icon = document.getElementById('count-arrow-icon');
-  if (icon) icon.style.transform = `rotate(${state.config.northArrowRotation}deg)`;
-}
-
 
 // ══════════════════════════════════════
 // RESUME / CLEAR
@@ -325,8 +246,6 @@ function renderCounting() {
   renderSVG();
   startTimer();
   requestWakeLock();
-  initCountNorthArrow();
-  updateCountArrowDisplay();
 }
 
 function renderIntersection() {
@@ -363,8 +282,8 @@ function renderIntersection() {
   // Attach touch handlers (prevents 300ms delay + double-fire)
   let lastTouch = 0;
   document.querySelectorAll('.count-btn').forEach(btn => {
-    btn.addEventListener('touchstart', e => {
-      e.preventDefault();
+    btn.addEventListener('touchstart', ev => {
+      ev.preventDefault();
       lastTouch = Date.now();
       increment(btn.dataset.dir, btn.dataset.mvt, btn);
     }, { passive: false });
@@ -481,22 +400,43 @@ function releaseWakeLock() {
 }
 
 // ══════════════════════════════════════
-// END / EXPORT
+// RESULTS SCREEN
 // ══════════════════════════════════════
-function endCounting() {
-  if (!confirm('End counting session and export to Excel?')) return;
-  if (!Object.keys(state.counts).length) { alert('No counts recorded yet.'); return; }
-
-  clearInterval(state.timerId);
+function showResults() {
+  if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
   releaseWakeLock();
-  exportXLSX();
+  state.screen = 'results';
 
-  if (confirm('Export complete! Start a new session? (Clears current counts)')) {
-    state.counts = {};
-    state.screen = 'setup';
-    saveState();
-    renderSetup();
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('counting-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+
+  const locEl = document.getElementById('results-location');
+  if (locEl) locEl.textContent = state.config.locationName || '';
+
+  const summary = document.getElementById('results-summary');
+  if (summary) {
+    const total     = Object.values(state.counts).reduce((s, v) => s + v, 0);
+    const intervals = allIntervals().length;
+    summary.innerHTML = `
+      <div class="results-stat">${total}</div>
+      <div class="results-stat-label">total vehicles counted</div>
+      <div class="results-stat-sub">${intervals} interval${intervals !== 1 ? 's' : ''}</div>`;
   }
+}
+
+function returnToCount() {
+  document.getElementById('results-screen').classList.add('hidden');
+  state.screen = 'counting';
+  renderCounting();
+}
+
+function startNewCount() {
+  state.counts = {};
+  state.screen = 'setup';
+  saveState();
+  document.getElementById('results-screen').classList.add('hidden');
+  renderSetup();
 }
 
 function exportXLSX() {
@@ -518,7 +458,7 @@ function exportXLSX() {
   approaches.forEach(ap => {
     const mvts = enabledMvts(ap.dir);
     if (!mvts.length) return;
-    row1.push(ap.streetName || ap.dir);          // first cell = street name
+    row1.push(`${DIR_LABELS[ap.dir]} - ${ap.streetName || ap.dir}`);  // direction + street name
     for (let i = 1; i < mvts.length; i++) row1.push(''); // blanks for merge
   });
 
