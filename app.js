@@ -145,10 +145,10 @@ function renderApproachConfigs() {
     div.className = 'approach-config';
     div.innerHTML = `
       <div class="approach-config-header">
-        <div class="dir-badge">${dir}</div>
+        <div class="dir-badge">${DIR_LABELS[dir]}</div>
         <input class="street-name-input" type="text"
                value="${ap.streetName}"
-               placeholder="${dir} Street name"
+               placeholder="${DIR_LABELS[dir]} Street name"
                oninput="updateStreetName('${dir}', this.value)">
       </div>
       <div class="movement-toggles">
@@ -261,10 +261,10 @@ function renderIntersection() {
 
     const mvts    = enabledMvts(dir);
     const isVert  = (dir === 'E' || dir === 'W');
-    const dirArrow = { N: '↓', S: '↑', E: '←', W: '→' }[dir];
+    const dirArrow = { N: '↑', S: '↓', E: '→', W: '←' }[dir];
 
     container.innerHTML = `
-      <div class="approach-label">${dirArrow} ${ap.streetName}</div>
+      <div class="approach-label">${dirArrow} ${DIR_LABELS[dir]} - ${ap.streetName}</div>
       <div class="movement-buttons ${isVert ? 'vert' : 'horiz'}">
         ${mvts.map(m => `
           <button class="count-btn"
@@ -340,10 +340,11 @@ function renderSVG() {
   const road = '#334155', line = '#fbbf24';
   let h = '';
 
-  if (has('N')) h += `<rect x="${cx-rw/2}" y="0"       width="${rw}" height="${cy-rw/2}" fill="${road}"/>`;
-  if (has('S')) h += `<rect x="${cx-rw/2}" y="${cy+rw/2}" width="${rw}" height="${cy-rw/2}" fill="${road}"/>`;
-  if (has('E')) h += `<rect x="${cx+rw/2}" y="${cy-rw/2}" width="${cx-rw/2}" height="${rw}" fill="${road}"/>`;
-  if (has('W')) h += `<rect x="0"         y="${cy-rw/2}" width="${cx-rw/2}" height="${rw}" fill="${road}"/>`;
+  // NB approach = south leg; SB = north leg; EB = west leg; WB = east leg
+  if (has('N')) h += `<rect x="${cx-rw/2}" y="${cy+rw/2}" width="${rw}" height="${cy-rw/2}" fill="${road}"/>`;
+  if (has('S')) h += `<rect x="${cx-rw/2}" y="0"          width="${rw}" height="${cy-rw/2}" fill="${road}"/>`;
+  if (has('E')) h += `<rect x="0"          y="${cy-rw/2}" width="${cx-rw/2}" height="${rw}" fill="${road}"/>`;
+  if (has('W')) h += `<rect x="${cx+rw/2}" y="${cy-rw/2}" width="${cx-rw/2}" height="${rw}" fill="${road}"/>`;
   h += `<rect x="${cx-rw/2}" y="${cy-rw/2}" width="${rw}" height="${rw}" fill="${road}"/>`;
   h += `<line x1="${cx}" y1="0" x2="${cx}" y2="110" stroke="${line}" stroke-width="1.5" stroke-dasharray="5,4"/>`;
   h += `<line x1="0" y1="${cy}" x2="110" y2="${cy}" stroke="${line}" stroke-width="1.5" stroke-dasharray="5,4"/>`;

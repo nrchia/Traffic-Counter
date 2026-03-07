@@ -20,12 +20,11 @@ body {
 .setup-header {
   background: #1e293b;
   color: white;
-  padding: 20px 16px 16px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px 16px;
   text-align: center;
   flex-shrink: 0;
 }
 .setup-header h1 { font-size: 21px; font-weight: 700; }
-.setup-header p  { font-size: 13px; opacity: 0.65; margin-top: 3px; }
 
 .setup-body {
   flex: 1;
@@ -218,7 +217,7 @@ input:checked + .toggle-slider::before { transform: translateX(18px); }
 /* Header */
 .counting-header {
   background: #0f172a;
-  padding: 10px 16px 8px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 8px;
   text-align: center;
   border-bottom: 1px solid #1e293b;
   flex-shrink: 0;
@@ -254,10 +253,11 @@ input:checked + .toggle-slider::before { transform: translateX(18px); }
   align-items: center;
   justify-items: center;
 }
-.approach-n { grid-area: north; }
-.approach-s { grid-area: south; }
-.approach-e { grid-area: east; }
-.approach-w { grid-area: west; }
+/* NB traffic comes from south → bottom; SB from north → top; EB from west → left; WB from east → right */
+.approach-n { grid-area: south; flex-direction: column-reverse; } /* label below buttons */
+.approach-s { grid-area: north; }
+.approach-e { grid-area: west;  flex-direction: row;         align-items: center; } /* label left of buttons */
+.approach-w { grid-area: east;  flex-direction: row;         align-items: center; } /* label right of buttons */
 .intersection-center { grid-area: center; }
 
 .approach {
@@ -268,6 +268,25 @@ input:checked + .toggle-slider::before { transform: translateX(18px); }
   text-transform: uppercase; letter-spacing: .05em;
   text-align: center; max-width: 160px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* EB label: rotated 90° CCW (reads bottom-to-top), sits left of buttons */
+.approach-e .approach-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-width: none;
+  max-height: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* WB label: rotated 90° CW (reads top-to-bottom), sits right of buttons */
+.approach-w .approach-label {
+  writing-mode: vertical-lr;
+  max-width: none;
+  max-height: 120px;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .movement-buttons        { display: flex; gap: 5px; }
